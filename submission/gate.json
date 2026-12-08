@@ -1,6 +1,6 @@
 {
- "max_mean_kld": null,
- "min_same_top_pct": null,
- "max_vi_drop_pts": null,
- "why": ""
+ "max_mean_kld": 0.1,
+ "min_same_top_pct": 85,
+ "max_vi_drop_pts": 5,
+ "why": "Model 0.6B rất nhỏ nên chấp nhận lệch phân phối vừa phải; giữ ≥85% top-1 và mất tối đa 5 điểm % tiếng Việt (1-2/30 câu) là mức tối thiểu để không tụt chất lượng rõ rệt."
 }

@@ -12,11 +12,14 @@ from pathlib import Path
 
 
 def find(binary: str) -> str:
-    """Find a llama.cpp binary: $LLAMA_BIN_DIR first, then PATH."""
+    """Find a llama.cpp binary: $LLAMA_BIN_DIR first, then PATH. On Windows the release ships *.exe."""
+    names = [binary, f"{binary}.exe"] if os.name == "nt" else [binary]
     d = os.environ.get("LLAMA_BIN_DIR")
-    if d and (Path(d) / binary).exists():
-        return str(Path(d) / binary)
-    p = shutil.which(binary)
+    if d:
+        for name in names:
+            if (Path(d) / name).exists():
+                return str(Path(d) / name)
+    p = next((p for name in names if (p := shutil.which(name))), None)
     if not p:
         raise SystemExit(
             f"Không tìm thấy {binary}. Cài llama.cpp (macOS: brew install llama.cpp; Linux/Windows: bản build sẵn "
@@ -66,9 +69,13 @@ def llama_server(model: str, port: int = 8792, ctx: int = 4096, parallel: int = 
             time.sleep(0.4)
         yield url, argv
     finally:
-        proc.send_signal(signal.SIGINT)
+        if os.name == "nt":  # Windows: send_signal(SIGINT) is unsupported; TerminateProcess is fine here
+            proc.terminate()
+        else:
+            proc.send_signal(signal.SIGINT)
         try:
             proc.wait(timeout=20)
         except subprocess.TimeoutExpired:
             proc.kill()
+            proc.wait(timeout=10)
         fh.close()
